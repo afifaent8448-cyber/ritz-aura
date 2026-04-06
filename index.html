@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ritz Aura — Anti-Tarnish Jewellery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --rose:    #B76E79;
+      --rose-lt: #D4A0A8;
+      --rose-pl: #F5E8EA;
+      --gold:    #C9A84C;
+      --gold-lt: #E8D5A0;
+      --cream:   #FDF8F5;
+      --dark:    #1C1410;
+      --mid:     #3A2E28;
+      --muted:   #8A7670;
+      --white:   #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    /* ─── CUSTOM CURSOR ─── */
+    .cur { position:fixed;pointer-events:none;z-index:9999; }
+    .cur-dot { width:10px;height:10px;background:var(--rose);border-radius:50%;transform:translate(-50%,-50%);transition:transform .1s; }
+    .cur-ring { width:38px;height:38px;border:1px solid var(--rose);border-radius:50%;transform:translate(-50%,-50%);transition:all .18s ease;opacity:.5; }
+    body { cursor: none; }
+    a, button { cursor: none; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 32px 64px;
+      transition: all .4s ease;
+    }
+    nav.scrolled {
+      background: rgba(253,248,245,.94);
+      backdrop-filter: blur(14px);
+      padding: 18px 64px;
+      border-bottom: 1px solid rgba(183,110,121,.12);
+      box-shadow: 0 2px 30px rgba(183,110,121,.06);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 500;
+      letter-spacing: .18em; text-decoration: none;
+      color: var(--white); transition: color .4s;
+    }
+    nav.scrolled .nav-logo { color: var(--dark); }
+    .nav-links { display:flex;gap:40px;list-style:none; }
+    .nav-links a {
+      font-size: .68rem; letter-spacing: .22em; text-transform: uppercase;
+      color: rgba(255,255,255,.65); text-decoration: none; font-weight: 400;
+      position: relative; transition: color .3s;
+    }
+    .nav-links a::after { content:'';position:absolute;left:0;bottom:-3px;width:0;height:1px;background:var(--rose);transition:width .3s; }
+    .nav-links a:hover::after { width:100%; }
+    .nav-links a:hover { color: var(--rose-lt); }
+    nav.scrolled .nav-links a { color: var(--muted); }
+    nav.scrolled .nav-links a:hover { color: var(--rose); }
+    .nav-wa {
+      display: flex; align-items: center; gap: 8px;
+      background: #25D366; color: #fff;
+      padding: 10px 22px;
+      font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 500;
+      text-decoration: none;
+      transition: background .3s, transform .3s;
+    }
+    .nav-wa:hover { background: #1ebe5d; transform: translateY(-1px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh; position: relative;
+      display: flex; align-items: center;
+      overflow: hidden;
+      background: var(--dark);
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 70% at 70% 50%, rgba(183,110,121,.18) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 60% at 15% 30%, rgba(201,168,76,.08) 0%, transparent 55%),
+        linear-gradient(150deg, #110d0a 0%, #1c1410 45%, #28180f 100%);
+    }
+    .hero-grain {
+      position: absolute; inset: 0; opacity: .45; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    }
+
+    /* Decorative circles */
+    .h-circle { position:absolute;border-radius:50%;pointer-events:none; }
+    .h-c1 { width:700px;height:700px;right:-180px;top:-200px;border:1px solid rgba(183,110,121,.07); }
+    .h-c2 { width:480px;height:480px;right:60px;top:-40px;border:1px solid rgba(183,110,121,.12);animation:spin 50s linear infinite; }
+    .h-c3 { width:260px;height:260px;right:170px;top:70px;border:1px solid rgba(201,168,76,.1);animation:spin 30s linear infinite reverse; }
+    .h-c4 { width:120px;height:120px;left:8%;bottom:18%;border:1px solid rgba(183,110,121,.1);animation:spin 20s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Floating gems */
+    .gem { position:absolute;pointer-events:none;opacity:.7; }
+    .gem1 { top:22%;left:52%;animation:float1 7s ease-in-out infinite; }
+    .gem2 { top:60%;left:63%;animation:float1 9s 2s ease-in-out infinite reverse; }
+    .gem3 { top:35%;left:40%;animation:float1 6s 1s ease-in-out infinite; }
+    @keyframes float1 { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-18px) rotate(8deg)} }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 64px; max-width: 680px;
+    }
+    .hero-eyebrow {
+      display: flex; align-items: center; gap: 16px;
+      font-size: .62rem; letter-spacing: .35em; text-transform: uppercase;
+      color: var(--rose-lt); font-weight: 400; margin-bottom: 28px;
+      animation: fadeUp 1s .15s both;
+    }
+    .hero-eyebrow::before { content:'';display:block;width:36px;height:1px;background:var(--rose);opacity:.7; }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.2rem, 6.5vw, 6rem);
+      font-weight: 500; line-height: 1.04;
+      color: var(--white); margin-bottom: 12px;
+      animation: fadeUp 1s .25s both;
+    }
+    .hero-title em { font-style: italic; color: var(--rose-lt); }
+
+    .hero-sub {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1rem, 2vw, 1.4rem);
+      font-weight: 400; font-style: italic;
+      color: rgba(255,255,255,.35); margin-bottom: 52px;
+      animation: fadeUp 1s .35s both;
+    }
+
+    .hero-btns {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      animation: fadeUp 1s .45s both;
+    }
+    .btn-rose {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 17px 42px;
+      background: var(--rose); color: var(--white);
+      text-decoration: none; font-size: .68rem;
+      letter-spacing: .18em; text-transform: uppercase; font-weight: 500;
+      transition: background .3s, transform .3s;
+    }
+    .btn-rose:hover { background: var(--rose-lt); transform: translateY(-2px); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 17px 42px;
+      border: 1px solid rgba(183,110,121,.5); color: var(--rose-lt);
+      text-decoration: none; font-size: .68rem;
+      letter-spacing: .18em; text-transform: uppercase; font-weight: 400;
+      position: relative; overflow: hidden; transition: color .4s;
+    }
+    .btn-outline::before { content:'';position:absolute;inset:0;background:var(--rose);transform:translateX(-101%);transition:transform .4s cubic-bezier(.16,1,.3,1); }
+    .btn-outline:hover { color: var(--white); }
+    .btn-outline:hover::before { transform:translateX(0); }
+    .btn-outline span { position:relative;z-index:1; }
+
+    .hero-badges {
+      position: absolute; bottom: 56px; right: 64px; z-index: 2;
+      display: flex; gap: 48px;
+      animation: fadeUp 1s .55s both;
+    }
+    .hero-badge { text-align: right; }
+    .badge-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.6rem; font-weight: 400;
+      color: var(--rose-lt); line-height: 1;
+    }
+    .badge-lbl {
+      font-size: .58rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(255,255,255,.3); margin-top: 6px;
+    }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(32px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ─── TICKER ─── */
+    .ticker { background: var(--rose); padding: 18px 0; overflow: hidden; }
+    .ticker-track { display:flex; animation: marquee 28s linear infinite; white-space:nowrap; }
+    .ticker-item {
+      display: flex; align-items: center; gap: 28px;
+      padding: 0 36px;
+      font-size: .62rem; letter-spacing: .24em; text-transform: uppercase;
+      color: rgba(255,255,255,.9); font-weight: 500; flex-shrink: 0;
+    }
+    .ticker-dot { width:4px;height:4px;background:rgba(255,255,255,.4);border-radius:50%; }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ─── INTRO / ABOUT ─── */
+    .about { padding: 140px 64px; display:grid; grid-template-columns:1fr 1fr; gap:90px; align-items:center; max-width:1380px; margin:0 auto; }
+    .about-visual { position:relative; }
+    .about-frame {
+      aspect-ratio: 4/5; background: linear-gradient(145deg,#2a1f1a,#1c1410);
+      display:flex;align-items:center;justify-content:center;
+      position:relative; overflow:hidden;
+    }
+    .about-frame::before {
+      content:'';position:absolute;inset:0;
+      background: radial-gradient(ellipse 80% 80% at 60% 40%, rgba(183,110,121,.15) 0%, transparent 70%);
+    }
+    .frame-jewel { width:65%;position:relative;z-index:1; }
+    .about-accent {
+      position:absolute; bottom:-24px; left:-24px;
+      background: var(--rose-pl);
+      border: 1px solid rgba(183,110,121,.2);
+      padding: 28px 32px;
+      font-family: 'Playfair Display', serif;
+      font-style: italic; font-size: 1rem; font-weight: 400;
+      color: var(--rose); line-height: 1.5; max-width: 200px;
+    }
+    .about-year {
+      position: absolute; top: 24px; right: -20px;
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem; font-weight: 700;
+      color: rgba(183,110,121,.08); line-height: 1; writing-mode: vertical-rl;
+      letter-spacing: .05em;
+    }
+
+    .eyebrow {
+      display:flex;align-items:center;gap:14px;
+      font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;
+      color:var(--rose);font-weight:400;margin-bottom:18px;
+    }
+    .eyebrow::before{content:'';display:block;width:28px;height:1px;background:var(--rose);}
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem,3.5vw,2.9rem);
+      font-weight: 500; line-height: 1.15; color: var(--dark); margin-bottom: 26px;
+    }
+    .section-title em { font-style:italic;color:var(--rose); }
+
+    .body-text {
+      font-size:.88rem;line-height:1.95;color:var(--muted);font-weight:300;margin-bottom:18px;
+    }
+
+    .features { margin-top:38px;display:flex;flex-direction:column;gap:16px; }
+    .feat {
+      display:flex;align-items:flex-start;gap:18px;
+      padding-bottom:16px;border-bottom:1px solid rgba(183,110,121,.1);
+    }
+    .feat:last-child{border-bottom:none;}
+    .feat-icon {
+      width:42px;height:42px;border:1px solid rgba(183,110,121,.25);border-radius:50%;
+      display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--rose);
+    }
+    .feat-title{font-size:.76rem;font-weight:500;letter-spacing:.06em;color:var(--dark);margin-bottom:3px;}
+    .feat-desc{font-size:.76rem;color:var(--muted);font-weight:300;line-height:1.6;}
+
+    /* ─── COLLECTION ─── */
+    .collection { background:var(--dark);padding:120px 64px; }
+    .col-hdr { display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:64px; }
+    .col-title {
+      font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3.5vw,2.9rem);
+      font-weight:500;color:var(--white);line-height:1.1;
+    }
+    .col-title em{font-style:italic;color:var(--rose-lt);}
+    .col-cta {
+      font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--rose-lt);text-decoration:none;
+      display:flex;align-items:center;gap:10px;font-weight:400;transition:gap .3s;
+    }
+    .col-cta:hover{gap:18px;}
+    .col-cta::after{content:'→';}
+
+    .cards { display:grid;grid-template-columns:repeat(3,1fr);gap:3px; }
+    .card {
+      position:relative;aspect-ratio:3/4;overflow:hidden;
+      background: var(--mid);
+    }
+    .card-bg {
+      width:100%;height:100%;
+      display:flex;align-items:center;justify-content:center;
+      transition:transform .7s cubic-bezier(.16,1,.3,1);
+      position:relative;
+    }
+    .card:hover .card-bg{transform:scale(1.07);}
+    .card:nth-child(1) .card-bg{background:linear-gradient(155deg,#2a1c16,#1c1410);}
+    .card:nth-child(2) .card-bg{background:linear-gradient(155deg,#221518,#180f12);}
+    .card:nth-child(3) .card-bg{background:linear-gradient(155deg,#251b14,#1a1008);}
+
+    .card-glow {
+      position:absolute;inset:0;pointer-events:none;
+      background:radial-gradient(ellipse 70% 70% at 50% 40%,rgba(183,110,121,.12) 0%,transparent 70%);
+    }
+
+    .card-overlay {
+      position:absolute;inset:0;
+      background:linear-gradient(to top,rgba(0,0,0,.88) 0%,transparent 55%);
+      display:flex;flex-direction:column;justify-content:flex-end;
+      padding:28px;opacity:0;transition:opacity .4s;
+    }
+    .card:hover .card-overlay{opacity:1;}
+    .card-info{transform:translateY(8px);transition:transform .4s .05s;}
+    .card:hover .card-info{transform:translateY(0);}
+    .card-name{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:400;color:var(--white);margin-bottom:4px;}
+    .card-sub{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rose-lt);margin-bottom:14px;font-weight:300;}
+    .card-price{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--gold-lt);}
+    .card-badge{
+      position:absolute;top:18px;left:18px;
+      background:var(--rose);color:var(--white);
+      font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;padding:6px 12px;
+    }
+
+    /* SVG jewel illustrations for cards */
+    .card-jewel{width:55%;opacity:.85;position:relative;z-index:1;}
+
+    /* ─── WHY RITZ AURA ─── */
+    .why { padding:130px 64px;max-width:1380px;margin:0 auto; }
+    .why-inner{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center;}
+    .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+    .why-card{
+      padding:34px 28px;
+      border:1px solid rgba(183,110,121,.13);
+      transition:border-color .3s,transform .3s;
+    }
+    .why-card:hover{border-color:rgba(183,110,121,.4);transform:translateY(-4px);}
+    .why-icon{font-size:1.6rem;margin-bottom:16px;}
+    .why-h{font-size:.78rem;font-weight:500;letter-spacing:.08em;color:var(--dark);margin-bottom:8px;}
+    .why-p{font-size:.76rem;color:var(--muted);font-weight:300;line-height:1.65;}
+
+    /* ─── RIZWIN SECTION ─── */
+    .rizwin{
+      background: linear-gradient(135deg,#1c1410 0%,#2a1f1a 100%);
+      padding:120px 64px;
+      display:flex;align-items:center;justify-content:center;
+      text-align:center;
+      position:relative;overflow:hidden;
+    }
+    .rizwin::before{
+      content:'"';
+      font-family:'Playfair Display',serif;
+      font-size:28rem;color:rgba(183,110,121,.04);
+      position:absolute;top:-80px;left:50%;transform:translateX(-50%);
+      line-height:1;pointer-events:none;
+    }
+    .rizwin-inner{position:relative;z-index:1;max-width:700px;}
+    .rizwin-quote{
+      font-family:'Playfair Display',serif;
+      font-size:clamp(1.3rem,3vw,2rem);
+      font-weight:400;font-style:italic;
+      color:rgba(255,255,255,.8);line-height:1.6;margin-bottom:40px;
+    }
+    .rizwin-name{
+      font-family:'Playfair Display',serif;
+      font-size:1.4rem;font-weight:500;color:var(--rose-lt);
+      letter-spacing:.12em;margin-bottom:8px;
+    }
+    .rizwin-role{
+      font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;
+      color:rgba(255,255,255,.3);font-weight:300;
+    }
+    .rizwin-divider{
+      width:60px;height:1px;background:var(--rose);
+      margin:28px auto;opacity:.5;
+    }
+
+    /* ─── CTA / CONTACT ─── */
+    .contact{
+      padding:150px 64px;
+      display:flex;flex-direction:column;align-items:center;text-align:center;
+      position:relative;overflow:hidden;
+    }
+    .contact-bg{
+      position:absolute;inset:0;
+      background:radial-gradient(ellipse 65% 70% at 50% 100%,rgba(183,110,121,.07) 0%,transparent 70%);
+    }
+    .contact-label{
+      display:flex;align-items:center;gap:14px;justify-content:center;
+      font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;
+      color:var(--rose);font-weight:400;margin-bottom:20px;position:relative;
+    }
+    .contact-label::before,.contact-label::after{content:'';display:block;width:28px;height:1px;background:var(--rose);}
+    .contact-title{
+      font-family:'Playfair Display',serif;
+      font-size:clamp(2rem,5vw,4.5rem);
+      font-weight:500;line-height:1.05;color:var(--dark);margin-bottom:22px;position:relative;
+    }
+    .contact-title em{font-style:italic;color:var(--rose);}
+    .contact-sub{
+      font-size:.88rem;color:var(--muted);font-weight:300;
+      max-width:420px;line-height:1.85;margin-bottom:52px;position:relative;
+    }
+    .contact-btns{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;position:relative;}
+
+    .wa-btn {
+      display: inline-flex; align-items: center; gap: 14px;
+      padding: 20px 52px;
+      background: #25D366; color: var(--white);
+      text-decoration: none;
+      font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 500;
+      transition: background .3s, transform .3s, box-shadow .3s;
+      box-shadow: 0 8px 30px rgba(37,211,102,.2);
+    }
+    .wa-btn:hover { background:#1ebe5d;transform:translateY(-3px);box-shadow:0 14px 40px rgba(37,211,102,.3); }
+    .wa-btn svg { flex-shrink:0; }
+
+    .ph-btn {
+      display: inline-flex; align-items: center; gap: 14px;
+      padding: 20px 52px;
+      border: 1px solid rgba(183,110,121,.35); color: var(--dark);
+      text-decoration: none;
+      font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 400;
+      position:relative;overflow:hidden;transition:color .4s;
+    }
+    .ph-btn::before{content:'';position:absolute;inset:0;background:var(--rose);transform:translateX(-101%);transition:transform .4s cubic-bezier(.16,1,.3,1);}
+    .ph-btn:hover{color:var(--white);}
+    .ph-btn:hover::before{transform:translateX(0);}
+    .ph-btn span,.ph-btn svg{position:relative;z-index:1;}
+
+    /* ─── FOOTER ─── */
+    footer{
+      background:var(--dark);
+      padding:70px 64px 36px;
+    }
+    .ft{display:grid;grid-template-columns:2fr 1fr 1fr;gap:60px;padding-bottom:52px;border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:36px;}
+    .ft-brand{
+      font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:500;
+      color:var(--white);letter-spacing:.18em;margin-bottom:14px;
+    }
+    .ft-tagline{font-size:.76rem;color:rgba(255,255,255,.28);font-weight:300;line-height:1.9;max-width:220px;}
+    .ft-h{font-size:.58rem;letter-spacing:.25em;text-transform:uppercase;color:var(--rose);font-weight:400;margin-bottom:20px;}
+    .ft-links{list-style:none;display:flex;flex-direction:column;gap:11px;}
+    .ft-links a{font-size:.76rem;color:rgba(255,255,255,.3);text-decoration:none;font-weight:300;transition:color .3s;}
+    .ft-links a:hover{color:var(--rose-lt);}
+    .ft-bottom{display:flex;justify-content:space-between;align-items:center;}
+    .ft-copy{font-size:.62rem;color:rgba(255,255,255,.18);letter-spacing:.08em;}
+    .ft-socials{display:flex;gap:14px;}
+    .ft-socials a{
+      width:36px;height:36px;border:1px solid rgba(255,255,255,.07);border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      color:rgba(255,255,255,.25);text-decoration:none;font-size:.7rem;
+      transition:border-color .3s,color .3s;
+    }
+    .ft-socials a:hover{border-color:var(--rose);color:var(--rose);}
+
+    /* ─── FLOATING WA ─── */
+    .float-wa {
+      position: fixed; bottom: 32px; right: 32px; z-index: 300;
+      width: 58px; height: 58px;
+      background: #25D366; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 6px 24px rgba(37,211,102,.4);
+      animation: pulse-wa 2.5s ease-in-out infinite;
+      transition: transform .3s;
+    }
+    .float-wa:hover { transform: scale(1.1); }
+    @keyframes pulse-wa {
+      0%,100%{box-shadow:0 6px 24px rgba(37,211,102,.4),0 0 0 0 rgba(37,211,102,.3)}
+      50%{box-shadow:0 6px 24px rgba(37,211,102,.4),0 0 0 14px rgba(37,211,102,0)}
+    }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);}
+    .reveal.vis{opacity:1;transform:translateY(0);}
+    .d1{transition-delay:.1s;}.d2{transition-delay:.2s;}.d3{transition-delay:.3s;}.d4{transition-delay:.4s;}
+
+    @media(max-width:900px){
+      nav{padding:22px 24px;}
+      nav.scrolled{padding:14px 24px;}
+      .nav-links{display:none;}
+      .hero-content{padding:0 24px;}
+      .hero-badges{right:24px;bottom:40px;gap:32px;}
+      .about,.why-inner{grid-template-columns:1fr;gap:56px;padding:80px 24px;}
+      .collection{padding:80px 24px;}
+      .cards{grid-template-columns:1fr 1fr;}
+      .rizwin{padding:80px 24px;}
+      .contact{padding:100px 24px;}
+      .ft{grid-template-columns:1fr 1fr;gap:40px;padding:60px 24px 48px;}
+      footer{padding:60px 24px 28px;}
+      .ft-bottom{flex-direction:column;gap:18px;text-align:center;}
+      .why{padding:80px 24px;}
+      .why-inner{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cur" id="curDot" style="top:0;left:0"><div class="cur-dot"></div></div>
+<div class="cur" id="curRing" style="top:0;left:0"><div class="cur-ring"></div></div>
+
+<!-- Floating WhatsApp -->
+<a class="float-wa" href="https://wa.me/918530770111?text=Hi%20Rizwin!%20I%20saw%20your%20Ritz%20Aura%20jewellery%20and%20I'm%20interested." target="_blank" aria-label="WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+</a>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Ritz Aura</a>
+  <ul class="nav-links">
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a class="nav-wa" href="https://wa.me/918530770111" target="_blank">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    Chat Now
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="h-circle h-c1"></div>
+  <div class="h-circle h-c2"></div>
+  <div class="h-circle h-c3"></div>
+  <div class="h-circle h-c4"></div>
+
+  <!-- Floating gem shapes -->
+  <div class="gem gem1">
+    <svg width="36" height="42" viewBox="0 0 36 42" fill="none">
+      <polygon points="18,0 36,14 28,42 8,42 0,14" fill="rgba(183,110,121,.35)" stroke="rgba(183,110,121,.6)" stroke-width="1"/>
+      <polygon points="18,6 30,16 24,36 12,36 6,16" fill="rgba(183,110,121,.15)"/>
+    </svg>
+  </div>
+  <div class="gem gem2">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <polygon points="14,0 28,14 14,28 0,14" fill="rgba(201,168,76,.25)" stroke="rgba(201,168,76,.5)" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="gem gem3">
+    <svg width="20" height="24" viewBox="0 0 20 24" fill="none">
+      <polygon points="10,0 20,8 16,24 4,24 0,8" fill="rgba(183,110,121,.2)" stroke="rgba(183,110,121,.4)" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Anti-Tarnish Jewellery</div>
+    <h1 class="hero-title">
+      Where Beauty<br><em>Never Fades.</em>
+    </h1>
+    <p class="hero-sub">Crafted to last a lifetime. Loved every single day.</p>
+    <div class="hero-btns">
+      <a href="#collection" class="btn-rose">Explore Collection</a>
+      <a href="https://wa.me/918530770111?text=Hi%20Rizwin!%20I%20want%20to%20know%20more%20about%20Ritz%20Aura." target="_blank" class="btn-outline"><span>Order on WhatsApp</span></a>
+    </div>
+  </div>
+
+  <div class="hero-badges">
+    <div class="hero-badge">
+      <div class="badge-num">5K+</div>
+      <div class="badge-lbl">Happy Customers</div>
+    </div>
+    <div class="hero-badge">
+      <div class="badge-num">100%</div>
+      <div class="badge-lbl">Anti-Tarnish</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <div class="ticker-item">Anti-Tarnish Guaranteed <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Water Resistant <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Skin-Safe &amp; Hypoallergenic <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Sweat Resistant <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Handcrafted with Love <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Ships Across India <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Anti-Tarnish Guaranteed <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Water Resistant <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Skin-Safe &amp; Hypoallergenic <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Sweat Resistant <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Handcrafted with Love <span class="ticker-dot"></span></div>
+    <div class="ticker-item">Ships Across India <span class="ticker-dot"></span></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-visual reveal">
+    <div class="about-frame">
+      <!-- Decorative necklace SVG -->
+      <svg class="frame-jewel" viewBox="0 0 260 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Chain arcs -->
+        <path d="M130 30 C70 60 40 120 40 180 C40 240 80 290 130 300 C180 290 220 240 220 180 C220 120 190 60 130 30Z" stroke="rgba(201,168,76,.4)" stroke-width="1.5" fill="none"/>
+        <path d="M130 50 C85 75 60 125 60 180 C60 235 90 278 130 285 C170 278 200 235 200 180 C200 125 175 75 130 50Z" stroke="rgba(183,110,121,.3)" stroke-width="1" fill="none"/>
+        <!-- Chain links -->
+        <circle cx="130" cy="32" r="5" fill="rgba(201,168,76,.6)" stroke="rgba(201,168,76,.8)" stroke-width="1"/>
+        <circle cx="97" cy="42" r="4" fill="rgba(201,168,76,.5)" stroke="rgba(201,168,76,.7)" stroke-width="1"/>
+        <circle cx="68" cy="65" r="4" fill="rgba(201,168,76,.5)" stroke="rgba(201,168,76,.7)" stroke-width="1"/>
+        <circle cx="48" cy="98" r="4" fill="rgba(201,168,76,.5)" stroke="rgba(201,168,76,.7)" stroke-width="1"/>
+        <circle cx="163" cy="42" r="4" fill="rgba(201,168,76,.5)" stroke="rgba(201,168,76,.7)" stroke-width="1"/>
+        <circle cx="192" cy="65" r="4" fill="rgba(201,168,76,.5)" stroke="rgba(201,168,76,.7)" stroke-width="1"/>
+        <circle cx="212" cy="98" r="4" fill="rgba(201,168,76,.5)" stroke="rgba(201,168,76,.7)" stroke-width="1"/>
+        <!-- Center pendant -->
+        <polygon points="130,190 148,210 130,260 112,210" fill="rgba(183,110,121,.7)" stroke="rgba(183,110,121,.9)" stroke-width="1.5"/>
+        <polygon points="130,200 143,216 130,248 117,216" fill="rgba(183,110,121,.3)"/>
+        <!-- Pendant gem highlight -->
+        <polygon points="130,195 138,205 130,215 122,205" fill="rgba(255,255,255,.2)"/>
+        <!-- Side gems -->
+        <polygon points="80,170 92,182 80,210 68,182" fill="rgba(201,168,76,.5)" stroke="rgba(201,168,76,.7)" stroke-width="1"/>
+        <polygon points="180,170 192,182 180,210 168,182" fill="rgba(201,168,76,.5)" stroke="rgba(201,168,76,.7)" stroke-width="1"/>
+        <!-- Top clasp -->
+        <rect x="124" y="20" width="12" height="16" rx="4" fill="rgba(201,168,76,.6)" stroke="rgba(201,168,76,.8)" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="about-accent">Shine that stays with you — always.</div>
+    <div class="about-year">2020</div>
+  </div>
+
+  <div class="about-text-col">
+    <div class="eyebrow reveal">Our Story</div>
+    <h2 class="section-title reveal d1">
+      Born from a <em>passion</em><br>for lasting beauty
+    </h2>
+    <p class="body-text reveal d2">
+      Ritz Aura was founded by <strong>Rizwin</strong> with one belief — that beautiful jewellery should stay beautiful. No more black spots. No more green marks. No more disappointments.
+    </p>
+    <p class="body-text reveal d2">
+      Every piece in our collection is treated with a premium anti-tarnish coating, making it resistant to water, sweat, and daily wear — so you can wear your jewellery every day without worry.
+    </p>
+    <div class="features reveal d3">
+      <div class="feat">
+        <div class="feat-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div>
+          <div class="feat-title">Premium Anti-Tarnish Coating</div>
+          <div class="feat-desc">Military-grade protective layer that keeps your jewellery shining for years.</div>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <div class="feat-title">Hypoallergenic & Skin-Safe</div>
+          <div class="feat-desc">Safe for all skin types — no redness, no irritation, just elegance.</div>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-7l6-6-1.5-1.5L11 12l-2.5-2.5L7 11l4 4z"/></svg>
+        </div>
+        <div>
+          <div class="feat-title">Water & Sweat Resistant</div>
+          <div class="feat-desc">Wear to the gym, beach, or rain — your aura doesn't fade.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<section class="collection" id="collection">
+  <div class="col-hdr reveal">
+    <div>
+      <div class="eyebrow" style="margin-bottom:12px;">
+        <span style="color:var(--rose-lt);letter-spacing:.3em;font-size:.6rem;text-transform:uppercase;font-weight:300;">Our Collection</span>
+      </div>
+      <h2 class="col-title">Pieces that <em>last forever</em></h2>
+    </div>
+    <a href="https://wa.me/918530770111?text=Hi!%20I'd%20like%20to%20see%20your%20full%20collection." target="_blank" class="col-cta reveal">View All</a>
+  </div>
+
+  <div class="cards">
+    <!-- Card 1 -->
+    <div class="card reveal">
+      <div class="card-bg">
+        <div class="card-glow"></div>
+        <svg class="card-jewel" viewBox="0 0 200 220" fill="none">
+          <!-- Necklace pendant -->
+          <path d="M100 20 C60 40 40 80 40 120 C40 160 65 190 100 195 C135 190 160 160 160 120 C160 80 140 40 100 20Z" stroke="rgba(201,168,76,.35)" stroke-width="1" fill="none"/>
+          <path d="M100 35 C70 52 55 85 55 120 C55 155 73 180 100 184 C127 180 145 155 145 120 C145 85 130 52 100 35Z" stroke="rgba(183,110,121,.25)" stroke-width="1" fill="none"/>
+          <polygon points="100,130 115,148 100,185 85,148" fill="rgba(183,110,121,.7)" stroke="rgba(183,110,121,.9)" stroke-width="1.2"/>
+          <polygon points="100,138 111,152 100,175 89,152" fill="rgba(183,110,121,.25)"/>
+          <circle cx="100" cy="22" r="7" fill="rgba(201,168,76,.7)" stroke="rgba(201,168,76,.9)" stroke-width="1"/>
+          <circle cx="72" cy="32" r="4" fill="rgba(201,168,76,.5)"/>
+          <circle cx="128" cy="32" r="4" fill="rgba(201,168,76,.5)"/>
+          <circle cx="50" cy="65" r="4" fill="rgba(201,168,76,.4)"/>
+          <circle cx="150" cy="65" r="4" fill="rgba(201,168,76,.4)"/>
+        </svg>
+      </div>
+      <div class="card-badge">Bestseller</div>
+      <div class="card-overlay">
+        <div class="card-info">
+          <div class="card-name">Rose Pendant Set</div>
+          <div class="card-sub">Anti-Tarnish Gold</div>
+          <div class="card-price">Starting ₹499</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card reveal d1">
+      <div class="card-bg">
+        <div class="card-glow"></div>
+        <svg class="card-jewel" viewBox="0 0 200 200" fill="none">
+          <!-- Bangle / bracelet -->
+          <circle cx="100" cy="100" r="72" stroke="rgba(201,168,76,.4)" stroke-width="3" fill="none"/>
+          <circle cx="100" cy="100" r="60" stroke="rgba(183,110,121,.3)" stroke-width="1.5" fill="none"/>
+          <circle cx="100" cy="100" r="50" stroke="rgba(201,168,76,.2)" stroke-width="1" fill="none"/>
+          <!-- Gems on bangle -->
+          <circle cx="100" cy="28" r="8" fill="rgba(183,110,121,.7)" stroke="rgba(183,110,121,.9)" stroke-width="1"/>
+          <circle cx="100" cy="172" r="6" fill="rgba(201,168,76,.6)" stroke="rgba(201,168,76,.8)" stroke-width="1"/>
+          <circle cx="28" cy="100" r="6" fill="rgba(201,168,76,.6)" stroke="rgba(201,168,76,.8)" stroke-width="1"/>
+          <circle cx="172" cy="100" r="6" fill="rgba(201,168,76,.6)" stroke="rgba(201,168,76,.8)" stroke-width="1"/>
+          <circle cx="49" cy="49" r="5" fill="rgba(183,110,121,.5)"/>
+          <circle cx="151" cy="49" r="5" fill="rgba(183,110,121,.5)"/>
+          <circle cx="49" cy="151" r="5" fill="rgba(183,110,121,.5)"/>
+          <circle cx="151" cy="151" r="5" fill="rgba(183,110,121,.5)"/>
+        </svg>
+      </div>
+      <div class="card-badge">New In</div>
+      <div class="card-overlay">
+        <div class="card-info">
+          <div class="card-name">Eternal Bangle</div>
+          <div class="card-sub">Anti-Tarnish Silver</div>
+          <div class="card-price">Starting ₹399</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card reveal d2">
+      <div class="card-bg">
+        <div class="card-glow"></div>
+        <svg class="card-jewel" viewBox="0 0 200 260" fill="none">
+          <!-- Earring pair -->
+          <g transform="translate(50,40)">
+            <circle cx="0" cy="0" r="10" fill="rgba(183,110,121,.7)" stroke="rgba(183,110,121,.9)" stroke-width="1.5"/>
+            <path d="M0 10 L0 60" stroke="rgba(201,168,76,.6)" stroke-width="2"/>
+            <polygon points="0,60 14,80 0,120 -14,80" fill="rgba(183,110,121,.65)" stroke="rgba(183,110,121,.85)" stroke-width="1.2"/>
+            <polygon points="0,70 9,83 0,108 -9,83" fill="rgba(183,110,121,.2)"/>
+          </g>
+          <g transform="translate(150,40)">
+            <circle cx="0" cy="0" r="10" fill="rgba(183,110,121,.7)" stroke="rgba(183,110,121,.9)" stroke-width="1.5"/>
+            <path d="M0 10 L0 60" stroke="rgba(201,168,76,.6)" stroke-width="2"/>
+            <polygon points="0,60 14,80 0,120 -14,80" fill="rgba(183,110,121,.65)" stroke="rgba(183,110,121,.85)" stroke-width="1.2"/>
+            <polygon points="0,70 9,83 0,108 -9,83" fill="rgba(183,110,121,.2)"/>
+          </g>
+          <!-- Small sparkles -->
+          <path d="M100 190 L102 196 L108 196 L103 200 L105 206 L100 202 L95 206 L97 200 L92 196 L98 196Z" fill="rgba(201,168,76,.4)"/>
+        </svg>
+      </div>
+      <div class="card-overlay">
+        <div class="card-info">
+          <div class="card-name">Drop Earrings</div>
+          <div class="card-sub">Anti-Tarnish Rose Gold</div>
+          <div class="card-price">Starting ₹349</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY RITZ AURA -->
+<section class="why" id="why">
+  <div class="why-inner">
+    <div>
+      <div class="eyebrow reveal">Why Choose Us</div>
+      <h2 class="section-title reveal d1">
+        The <em>Ritz Aura</em><br>promise to you
+      </h2>
+      <p class="body-text reveal d2">
+        We believe every woman deserves jewellery that looks as stunning on day 365 as it did on day 1. That's the Ritz Aura promise — quality you can feel, beauty that never quits.
+      </p>
+      <p class="body-text reveal d2">
+        From rings to necklaces, bangles to earrings — every piece is crafted with care and sealed with our signature anti-tarnish treatment.
+      </p>
+      <br>
+      <a href="https://wa.me/918530770111?text=Hi%20Rizwin!%20I%20want%20to%20shop%20from%20Ritz%20Aura." target="_blank" class="btn-rose reveal d3" style="display:inline-flex;align-items:center;gap:12px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Shop Now
+      </a>
+    </div>
+    <div class="why-grid reveal d2">
+      <div class="why-card">
+        <div class="why-icon">💎</div>
+        <div class="why-h">Premium Quality</div>
+        <div class="why-p">Every piece passes strict quality checks before reaching you.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">💧</div>
+        <div class="why-h">Water & Sweat Proof</div>
+        <div class="why-p">Wear daily without worry — rain, gym, or beach ready.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🌸</div>
+        <div class="why-h">Skin Safe</div>
+        <div class="why-p">No allergies, no green marks — gentle on all skin types.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">✨</div>
+        <div class="why-h">Long Lasting Shine</div>
+        <div class="why-p">Anti-tarnish coating keeps your jewellery gleaming for years.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">🚚</div>
+        <div class="why-h">Pan-India Delivery</div>
+        <div class="why-p">We ship to every corner of India — fast and securely packed.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon">💬</div>
+        <div class="why-h">Easy WhatsApp Orders</div>
+        <div class="why-p">Browse, pick, and order directly on WhatsApp — simple & personal.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RIZWIN QUOTE -->
+<section class="rizwin">
+  <div class="rizwin-inner reveal">
+    <p class="rizwin-quote">
+      "I started Ritz Aura because I was tired of watching beautiful jewellery turn dull in days. Every woman deserves pieces that shine as bright as she does — today, tomorrow, and always."
+    </p>
+    <div class="rizwin-divider"></div>
+    <div class="rizwin-name">Rizwin</div>
+    <div class="rizwin-role">Founder, Ritz Aura</div>
+  </div>
+</section>
+
+<!-- CONTACT / CTA -->
+<section class="contact" id="contact">
+  <div class="contact-bg"></div>
+  <div class="contact-label reveal">Get in Touch</div>
+  <h2 class="contact-title reveal d1">
+    Ready to <em>shine</em><br>with Ritz Aura?
+  </h2>
+  <p class="contact-sub reveal d2">
+    Browse our collection, ask questions, or place your order — just send Rizwin a message on WhatsApp. It's that easy.
+  </p>
+  <div class="contact-btns reveal d3">
+    <a class="wa-btn" href="https://wa.me/918530770111?text=Hi%20Rizwin!%20I%20saw%20Ritz%20Aura%20and%20I'm%20interested%20in%20your%20jewellery." target="_blank">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      WhatsApp: 8530770111
+    </a>
+    <a class="ph-btn" href="tel:+918530770111">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.5a19.79 19.79 0 01-3-8.59A2 2 0 012.03 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+      <span>Call Us</span>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div>
+      <div class="ft-brand">Ritz Aura</div>
+      <div class="ft-tagline">Anti-tarnish jewellery handcrafted with love. Your shine, preserved.</div>
+    </div>
+    <div>
+      <div class="ft-h">Quick Links</div>
+      <ul class="ft-links">
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#collection">Collection</a></li>
+        <li><a href="#why">Why Us</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-h">Contact</div>
+      <ul class="ft-links">
+        <li><a href="https://wa.me/918530770111" target="_blank">WhatsApp: 8530770111</a></li>
+        <li><a href="tel:+918530770111">Call: +91 8530770111</a></li>
+        <li><a href="#">Rizwin — Founder</a></li>
+        <li><a href="#">Ships Pan-India</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bottom">
+    <div class="ft-copy">© 2025 Ritz Aura. All rights reserved. Crafted with ♥ by Rizwin.</div>
+    <div class="ft-socials">
+      <a href="https://wa.me/918530770111" target="_blank" title="WhatsApp">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </a>
+      <a href="#" title="Instagram">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const dot = document.getElementById('curDot');
+  const ring = document.getElementById('curRing');
+  document.addEventListener('mousemove', e => {
+    dot.style.left = e.clientX + 'px';
+    dot.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 60);
+  });
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
